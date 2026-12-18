@@ -3,7 +3,7 @@ import {clock,minutes,decision} from './engine.js'
 const $=id=>document.getElementById(id)
 let hi=false,example=true,model,records,onlineReady=false,ready=false,request,report,spoken=''
 const t=(a,b)=>hi?b:a
-const cities={Delhi:'दिल्ली',Lucknow:'लखनऊ',Patna:'पटना',Bhopal:'भोपाल',Jaipur:'जयपुर',Prayagraj:'प्रयागराज',Varanasi:'वाराणसी',Jodhpur:'जोधपुर'}
+const cities={Delhi:'दिल्ली',Lucknow:'लखनऊ',Patna:'पटना',Bhopal:'भोपाल',Jaipur:'जयपुर',Prayagraj:'प्रयागराज',Varanasi:'वाराणसी',Jodhpur:'जोधपुर','Other station in India':'भारत का अन्य स्टेशन'}
 const coords={Delhi:[28.64,77.22],Lucknow:[26.85,80.95],Patna:[25.59,85.14],Bhopal:[23.26,77.41],Jaipur:[26.92,75.79],Prayagraj:[25.44,81.82],Varanasi:[25.32,82.99],Jodhpur:[26.29,73.02]}
 for(const city of Object.keys(cities))$('city').add(new Option(city,city))
 const cityLabel=()=>hi?cities[$('city').value]:$('city').value
@@ -58,7 +58,7 @@ function render(){
  $('staff').hidden=!q.assist
  $('stress').hidden=q.delay>705
  if(q.delay<=705){
-  const slower=decision(aws,{...q,delay:q.delay+15})
+  const slower=decision(aws,{...q,delay:q.delay+15,confirmed:false})
   txt('stressResult',t('Scenario only. Arrival ','सिर्फ़ उदाहरण। आगमन ')+fmt(slower.eta)+' · '+title(slower)+'. '+explain(slower))
  }
  txt('target',t('For 10 extra minutes look for a departure at or after ','10 मिनट अतिरिक्त रखने के लिए इसके बाद की ट्रेन देखें · ')+fmt(m.eta+q.transfer+15)+'.')
@@ -81,7 +81,7 @@ function compare(){
   $('use').disabled=false
  }catch(e){txt('other',errorText(e))}
 }
-$('apply').onclick=()=>{$('late').value=read().delay+15;$('stress').open=false;render();$('resultTitle').focus()}
+$('apply').onclick=()=>{$('late').value=read().delay+15;$('confirmed').checked=false;$('stress').open=false;render();$('resultTitle').focus()}
 $('staff').onclick=()=>{
  txt('enRequest',(example?'Practice only. ':'')+'I need help changing platforms for the '+clock(model.leave)+' train. Is a step-free route available? Please show me the platform and where to meet staff.')
  txt('hiRequest',(example?'केवल अभ्यास। ':'')+clock(model.leave,true)+' की ट्रेन के लिए प्लेटफ़ॉर्म बदलने में मुझे मदद चाहिए। क्या बिना सीढ़ियों का रास्ता है? कृपया प्लेटफ़ॉर्म और कर्मचारी से मिलने का स्थान बताइए।')
@@ -91,7 +91,7 @@ $('dismiss').onclick=()=>$('staffDialog').close()
 $('form').onsubmit=e=>e.preventDefault()
 $('form').oninput=e=>{
  if(e.target.id==='slide')$('late').value=e.target.value
- if(['city','arr','dep','day','assist'].includes(e.target.id))$('confirmed').checked=false
+ if(['city','arr','dep','day','assist','late','slide'].includes(e.target.id))$('confirmed').checked=false
  if(e.target.id==='city'){request?.abort();request=null;report=null;txt('outlook','');$('forecast').disabled=false}
  if(['arr','dep'].includes(e.target.id))example=false
  render()
@@ -130,14 +130,17 @@ $('speak').onclick=()=>{
  speechSynthesis.speak(phrase)
 }
 function weather(){
- if(!records)return
+ const available=!!coords[$('city').value]
+ $('noWeather').hidden=available
+ $('weatherPanel').hidden=!available
+ if(!records||!available)return
  const raw=$('arr').value, key=$('city').value
- const expected=raw?minutes(raw)+($('late').valueAsNumber||0):NaN
+ const expected=raw&&$('late').validity.valid?minutes(raw)+$('late').valueAsNumber:NaN
  const h=Math.floor(expected/60)%24, series=records[key].hours
  txt('weatherTitle',t('Winter visibility in ','सर्दियों में दृश्यता · ')+cityLabel())
  const [low,n]=series[h]||[0,0]
- const hour=fmt(h*60)
- txt('weather',n>=15?t('Near '+hour+', visibility fell below 1 km on '+low+' of '+n+' sampled days.','लगभग '+hour+' बजे '+n+' में से '+low+' दिनों में दृश्यता 1 किमी से कम थी।'):t('Too few reports for this hour.','इस घंटे के पर्याप्त आँकड़े नहीं हैं।'))
+ const hour=Number.isInteger(h)?fmt(h*60):''
+ txt('weather',!hour?t('Enter an arrival and delay to highlight the hour.','समय देखने के लिए आगमन और देरी भरें।'):n>=15?t('Near '+hour+', visibility fell below 1 km on '+low+' of '+n+' sampled days.','लगभग '+hour+' बजे '+n+' में से '+low+' दिनों में दृश्यता 1 किमी से कम थी।'):t('Too few reports for this hour.','इस घंटे के पर्याप्त आँकड़े नहीं हैं।'))
  $('chart').replaceChildren(...series.map(([count,total],i)=>{
    const bar=document.createElement('i')
    bar.style.height=(total>=15?Math.max(3,count/total*100):0)+'%'
@@ -157,7 +160,7 @@ function weather(){
   const date=new Date(Date.now()+19800000).toISOString().slice(0,10)
   const time=date+'T'+hour
   const v=report.get(time)
-  txt('outlook',Number.isFinite(v)?t('Today, ','आज, ')+hour+' IST · '+(v/1000).toFixed(1)+t(' km model visibility (Open-Meteo).',' किमी अनुमानित दृश्यता (Open-Meteo)।'):t('No forecast for this hour today.','आज इस समय का पूर्वानुमान उपलब्ध नहीं है।'))
+  txt('outlook',Number.isFinite(v)?date+' · '+hour+' IST · '+(v/1000).toFixed(1)+t(' km model visibility (Open-Meteo).',' किमी अनुमानित दृश्यता (Open-Meteo)।'):t('No forecast for this hour today.','आज इस समय का पूर्वानुमान उपलब्ध नहीं है।'))
  }
 }
 $('forecast').onclick=async()=>{
@@ -177,6 +180,15 @@ $('forecast').onclick=async()=>{
   weather()
  }catch{if(request===current)txt('outlook',t('Forecast unavailable. Your connection check still works.','पूर्वानुमान उपलब्ध नहीं है। समय की जाँच जारी है।'))}
  finally{clearTimeout(timer);if(request===current)$('forecast').disabled=false}
+}
+if('IntersectionObserver' in window){
+ const jump=$('jump')
+ new IntersectionObserver(([entry])=>{
+  jump.hidden=!entry.isIntersecting && entry.boundingClientRect.top<0
+ },{rootMargin:'0px 0px -110px 0px'}).observe($('trip'))
+ new IntersectionObserver(([entry])=>{
+  document.body.classList.toggle('reading',entry.isIntersecting||entry.boundingClientRect.top<0)
+ }).observe($('resultTitle'))
 }
 function offline(){txt('offline',onlineReady?t('Ready offline','ऑफ़लाइन तैयार'):t('Local calculations','स्थानीय गणना'))}
 function lang(){

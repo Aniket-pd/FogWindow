@@ -52,3 +52,5 @@ table{width:100%;text-align:left;border-collapse:collapse}th,td{padding:6px;bord
 #attrib{font-size:.9rem}
 @media(max-width:760px){.hero{padding-bottom:40vw}.jump:empty{display:none}}
 .notes{max-width:740px;padding:36px 0 80px}.notes p{margin-bottom:1.2em}.notes h1{margin:34px 0 24px;font-size:2.7rem}.notes h2{margin:30px 0 10px}
+
+body.reading .jump,.jump[hidden]{display:none}

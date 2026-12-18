@@ -64,7 +64,8 @@
 </div>
 <p id="message" role="status"></p>
 </section>
-<section class="panel winter"><h2 id="weatherTitle">Winter visibility</h2><p id="weather"></p>
+<section id="noWeather" class="panel winter" hidden><h2 data-en="Planning without weather" data-hi="मौसम के बिना योजना">Planning without weather</h2><p data-en="No weather coverage for this location. Try the fog scenario with your own delay estimate." data-hi="इस स्थान का मौसम उपलब्ध नहीं है। कोहरे के लिए देरी बदलकर देखें।">No weather coverage for this location. Try the fog scenario with your own delay estimate.</p></section>
+<section id="weatherPanel" class="panel winter"><h2 id="weatherTitle">Winter visibility</h2><p id="weather"></p>
 <div id="chart" aria-hidden="true"></div>
 <div id="hours" class="line ticks"></div>
 <button class="link" id="forecast" data-en="Get today’s visibility forecast" data-hi="आज का दृश्यता पूर्वानुमान देखें">Get today’s visibility forecast</button>
