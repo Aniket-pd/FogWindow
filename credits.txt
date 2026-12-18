@@ -1,0 +1,7 @@
+GharWapsi · Original station rehearsal
+This presentation predates Winter Hacks and is separate from the FogWindow project.
+The Rani Kamlapati station practice model refers to Bansal Group operator drawings
+https://ranikamalapatirailwaystation.com/downloads/
+The model is approximate and has not been surveyed. For practice only.
+Cedar WebAssembly 4.16.0 — see CEDAR-NOTICE.txt and APACHE.txt.
+Fonts and QR reader — see LICENSES.txt.
