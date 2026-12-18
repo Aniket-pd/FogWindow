@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en-IN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#133f38">
+<meta name="description" content="Check how much time you have to change trains in winter fog. Accessible, local and available offline after setup.">
+<title>FogWindow · Winter train connections</title>
+<link rel="icon" href="mark.svg">
+<link rel="manifest" href="app.webmanifest">
+<link rel="stylesheet" href="style.css">
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<a class="skip" href="#trip" data-en="Skip to journey" data-hi="यात्रा पर जाएँ">Skip to journey</a>
+<header><div class="wrap nav">
+<div class="brand"><img src="mark.svg" width="36" height="36" alt="">FogWindow</div>
+<nav><button id="info" data-en="How it works" data-hi="कैसे काम करता है">How it works</button><button id="lang" lang="hi">हिन्दी</button></nav>
+</div></header>
+<div class="hero"><div class="wrap">
+<h1 data-en="Will I make my connection?" data-hi="क्या अगली ट्रेन मिलेगी?">Will I make my connection?</h1>
+<p data-en="Plan your change of trains through winter fog." data-hi="सर्दियों के कोहरे में ट्रेन बदलने की योजना बनाएँ।">Plan your change of trains through winter fog.</p>
+</div></div>
+<main class="wrap"><a class="jump" href="#resultTitle" id="jump"></a>
+<noscript>JavaScript is required for local calculations.</noscript>
+<div class="grid">
+<section class="panel" id="trip" tabindex="-1">
+<div class="line"><h2 data-en="Your journey" data-hi="आपकी यात्रा">Your journey</h2><button class="link" id="reset" data-en="Clear example" data-hi="उदाहरण हटाएँ">Clear example</button></div>
+<p class="hint" id="mode"></p>
+<form id="form" autocomplete="off">
+<label for="city" data-en="Change trains at" data-hi="किस शहर में ट्रेन बदलेंगे">Change trains at</label>
+<select id="city"></select>
+<div class="pair">
+<div><label for="arr" data-en="Scheduled arrival" data-hi="आगमन का समय">Scheduled arrival</label><input type="time" id="arr" required value="07:10"></div>
+<div><label for="dep" data-en="Next departure" data-hi="दूसरी ट्रेन का समय">Next departure</label><input type="time" id="dep" required value="08:05"></div>
+</div>
+<label class="box"><input type="checkbox" id="day"><span data-en="Departure is the following day" data-hi="दूसरी ट्रेन अगले दिन है">Departure is the following day</span></label>
+<div class="line"><label for="late" data-en="Arrival delay" data-hi="पहली ट्रेन की देरी">Arrival delay</label><div class="units"><input id="late" type="number" inputmode="numeric" min="0" max="720" value="30" required><span data-en="min" data-hi="मिनट">min</span></div></div>
+<input type="range" id="slide" min="0" max="120" step="1" value="30" aria-label="Arrival delay in minutes">
+<div class="line ticks"><span data-en="On time" data-hi="समय पर">On time</span><span id="max">+120 min</span></div>
+<div class="line transfer"><label for="walk" data-en="Time to change platforms" data-hi="प्लेटफ़ॉर्म बदलने का समय">Time to change platforms</label><div class="units"><input type="number" inputmode="numeric" min="1" max="360" value="20" id="walk" required><span data-en="min" data-hi="मिनट">min</span></div></div>
+<p class="hint" data-en="Include any waiting time for lifts or assistance." data-hi="लिफ्ट या सहायता की प्रतीक्षा भी जोड़ें।">Include any waiting time for lifts or assistance.</p>
+<label class="box"><input id="assist" type="checkbox"><span data-en="I need help changing platforms" data-hi="मुझे प्लेटफ़ॉर्म बदलने में मदद चाहिए">I need help changing platforms</span></label>
+<label class="box inset" id="confirmRow" hidden><input id="confirmed" type="checkbox"><span data-en="Staff confirmed assistance for this change" data-hi="कर्मचारियों ने इस यात्रा के लिए मदद की पुष्टि की है">Staff confirmed assistance for this change</span></label>
+</form>
+</section>
+<div class="right">
+<section class="panel result" aria-labelledby="resultTitle">
+<div class="line"><h2 tabindex="-1" id="resultTitle" data-en="Connection check" data-hi="समय की जाँच">Connection check</h2>
+<button id="speak" class="link" disabled><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 9h4l6-5v16l-6-5H3zM16 8q4 4 0 8M19 5q7 7 0 14"/></svg><span data-en="Listen" data-hi="सुनें">Listen</span></button></div>
+<div id="status" role="status" aria-atomic="true">Loading AWS Cedar…</div>
+<div id="detail" hidden>
+<div class="timeline"><div><span data-en="Expected arrival" data-hi="संभावित आगमन">Expected arrival</span><strong id="eta"></strong></div><span class="rail" aria-hidden="true"></span><div><span data-en="Departure" data-hi="प्रस्थान">Departure</span><strong id="leave"></strong></div></div>
+<p id="budget"></p>
+<details id="stress"><summary data-en="What if fog adds another 15 minutes?" data-hi="कोहरे से 15 मिनट और देर हो तो?">What if fog adds another 15 minutes?</summary><p id="stressResult"></p><button id="apply" class="link" data-en="Try this delay" data-hi="यह देरी आज़माएँ">Try this delay</button></details>
+<button id="staff" hidden class="link" data-en="Show a request to station staff" data-hi="स्टेशन कर्मचारी को अनुरोध दिखाएँ">Show a request to station staff</button>
+<div id="actions"><button class="primary" id="compare" data-en="Compare a later train" data-hi="बाद की ट्रेन जाँचें">Compare a later train</button><button id="copy" class="secondary" data-en="Copy plan" data-hi="योजना कॉपी करें">Copy plan</button></div>
+<div id="backup" hidden>
+<label for="later" data-en="Other departure at the same station" data-hi="इसी स्टेशन से दूसरी ट्रेन का समय">Other departure at the same station</label>
+<input type="time" id="later">
+<label class="box"><input type="checkbox" id="tomorrow"><span data-en="Day after scheduled arrival" data-hi="निर्धारित आगमन से अगले दिन">Day after scheduled arrival</span></label>
+<p id="target"></p><p id="other" role="status"></p><button class="secondary" id="use" data-en="Use this departure" data-hi="यह समय चुनें">Use this departure</button>
+</div>
+<details id="why"><summary data-en="How AWS Cedar checked this" data-hi="AWS Cedar ने यह कैसे जाँचा">How AWS Cedar checked this</summary><p id="policy"></p></details>
+</div>
+<p id="message" role="status"></p>
+</section>
+<section class="panel winter"><h2 id="weatherTitle">Winter visibility</h2><p id="weather"></p>
+<div id="chart" aria-hidden="true"></div>
+<div id="hours" class="line ticks"></div>
+<button class="link" id="forecast" data-en="Get today’s visibility forecast" data-hi="आज का दृश्यता पूर्वानुमान देखें">Get today’s visibility forecast</button>
+<p class="hint" id="privacy"></p><p id="outlook" role="status"></p><a id="attrib" hidden href="https://open-meteo.com/" lang="en">Weather data by Open-Meteo</a>
+<details><summary data-en="Hourly visibility data" data-hi="घंटे के अनुसार दृश्यता">Hourly visibility data</summary><p id="method"></p><table><thead><tr><th data-en="Hour (IST)" data-hi="समय">Hour (IST)</th><th data-en="Days below 1 km" data-hi="1 किमी से कम दिन">Days below 1 km</th><th data-en="Days sampled" data-hi="कुल दिन">Days sampled</th></tr></thead><tbody id="table"></tbody></table></details>
+</section>
+</div></div>
+<footer><p data-en="Independent planning tool. Confirm timings, tickets and assistance with railway staff. No live train feed." data-hi="स्वतंत्र योजना साधन। समय, टिकट और सहायता की पुष्टि रेलवे से करें। लाइव ट्रेन डेटा उपलब्ध नहीं है।">Independent planning tool. Confirm timings, tickets and assistance with railway staff. No live train feed.</p>
+<div><span id="offline"></span> · <a href="about.html" data-en="Sources, licences & privacy" data-hi="स्रोत, लाइसेंस और गोपनीयता">Sources, licences &amp; privacy</a></div></footer>
+</main>
+<dialog id="staffDialog" aria-label="Request for assistance"><h2>Platform assistance</h2><p id="enRequest" lang="en"></p><p id="hiRequest" lang="hi"></p><button id="dismiss" class="primary" data-en="Close" data-hi="बंद करें">Close</button></dialog>
+<dialog id="infoDialog" aria-labelledby="instructions"><h2 id="instructions" data-en="Plan a connection" data-hi="ट्रेन बदलने की योजना">Plan a connection</h2><p id="guide"></p><button class="primary" id="close" data-en="Got it" data-hi="ठीक है">Got it</button></dialog>
+</body></html>
